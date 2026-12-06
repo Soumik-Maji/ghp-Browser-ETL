@@ -75,7 +75,7 @@ async function getTables(baseFile, dailyFile) {
     });
     dwnld.replaceChildren(downloadBtn);
   } catch (e) {
-    optbls.innerHTML = e.stack.replace(/\n/g, "<br>");
+    optbls.innerHTML = e.message + "<br>" + e.stack.replace(/\n/g, "<br>");
     console.error(e);
   }
 }

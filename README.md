@@ -1,3 +1,3 @@
 This is a collection of projects used on day to day basis.
 
-**NOTICE**: The 4 modules - [BETL](https://github.com/Soumik-Maji/BETL), [file-reader](https://github.com/Soumik-Maji/file-reader), [toJSON-convertor](https://github.com/Soumik-Maji/toJSON-convertor), [Exporter](https://github.com/Soumik-Maji/Exporter) and the overal project structure is under GPL3.0 & present in the root as one LICENSE. All modules & projects written by Soumik Maji with help of AI.
+**NOTICE**: The 4 modules - [BETL](https://github.com/Soumik-Maji/BETL), [file-reader](https://github.com/Soumik-Maji/file-reader), [toJSON-convertor](https://github.com/Soumik-Maji/toJSON-convertor), [Exporter](https://github.com/Soumik-Maji/Exporter) and the overal project structure is under GPL3.0 & present in the root as one LICENSE. All modules & projects written by [Soumik Maji](https://github.com/Soumik-Maji/) with help of AI.

@@ -1,47 +1,85 @@
-import { DeduplicateGenerator, ObjectArray, PivotGenerator, SortGenerator, WindowGenerator } from "../modules/BETL/index.js";
+import { ObjectArray, PivotGenerator, SortGenerator, WindowGenerator } from "../modules/BETL/index.js";
 import { Exporter } from "../modules/Exporter/index.js";
 import { ReadFile } from "../modules/file-reader/index.js";
 import { CSV2JSON, XLSX2JSON } from "../modules/toJSON-convertor/index.js";
 
 export async function main() {
-  const initialHTMLcontent = `
-    <h1>SLA KPI Time ends</h1>
-    <label style="cursor:pointer">
-        Provide time end report file as CSV:
-        <input id="fi" type="file" style="cursor:pointer" />
-    </label>
-    `;
-  document.body.innerHTML = initialHTMLcontent;
-  const fileInput = document.getElementById("fi");
-
-  fileInput.addEventListener("change", async () => {
-    try {
-      const timeendData = await getData(fileInput);
-      const baseData = await getBase("./resources/sla time end base data.xlsx");
-      update(timeendData, baseData);
-    } catch (e) {
-      document.body.innerHTML = "<h1>SLA KPI Time ends</h1>" + e.stack.replace(/\n/g, "<br>");
-      console.error(e);
-    }
-  });
-
-  // -- TESTING PURPOSE CODE --
+  // -- TESTING CODE --
   // const timeendData = await getData("./resources/temp/monthly timeends.csv");
   // const baseData = await getBase("./resources/sla time end base data.xlsx");
   // update(timeendData, baseData);
-  // -- TESTING PURPOSE CODE --
+  // -- TESTING CODE --
+
+  document.body.innerHTML = `
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body { display: flex; flex-direction: column; }
+      hr { width: 100%; box-sizing: border-box; }
+      button, label { align-self: flex-start; }
+      #optbls { flex: 1; min-height: 0; overflow: auto; }
+      label, input, details, button { cursor: pointer; }
+      details > div { cursor: default; }
+    </style>
+    <h2>SLA KPI Time ends</h2>
+    <label>
+      Provide SLAKPI Time ends base data as XLSX:
+      <input id="fi1" type="file" />
+    </label>
+    <label>
+      Provide time end report file as CSV:
+      <input id="fi2" type="file" />
+    </label>
+    <button id="processBtn" disabled>Process Files</button>
+    <div id="dwnld"></div>
+    <hr/>
+    <div id="optbls"></div>
+  `;
+  const base = document.getElementById("fi1"), data = document.getElementById("fi2"),
+    processBtn = document.getElementById("processBtn");
+
+  base.addEventListener("change", handleChange);
+  data.addEventListener("change", handleChange);
+
+  function handleChange() {
+    const ext1 = base.files[0]?.name.split(".").pop().toLowerCase();
+    const ext2 = data.files[0]?.name.split(".").pop().toLowerCase();
+    processBtn.disabled = !(ext1 === "xlsx" && ext2 === "csv");
+  }
+  processBtn.addEventListener("click", () => getTables(base, data));
+}
+
+async function getTables(baseFile, dataFile) {
+  const dwnld = document.getElementById("dwnld"), optbls = document.getElementById("optbls");
+  dwnld.innerHTML = ""; optbls.innerHTML = "";
+  try {
+    const timeendData = await getData(dataFile);
+    const baseData = await getBase(baseFile);
+    const [result, newCols] = update(timeendData, baseData);
+    optbls.innerHTML = Exporter.toHTML(result, newCols).result;
+
+    const downloadBtn = document.createElement("button");
+    downloadBtn.textContent = "Download table in XLS format"
+    downloadBtn.addEventListener("click", () => Exporter.toXLS(result, newCols).download("SLAKPI time ends.xls"));
+    dwnld.replaceChildren(downloadBtn);
+
+  } catch (e) {
+    optbls.innerHTML = e.message + "<br>" + e.stack.replace(/\n/g, "<br>");
+    console.error(e);
+  }
 }
 
 async function getBase(filePath) {
-  const rawData = await ReadFile.from(ReadFile.Strategy.FilePath, filePath).getArrayBuffer();
+  // -- TESTING CODE --
+  // const rawData = await ReadFile.from(ReadFile.Strategy.FilePath, filePath).getArrayBuffer();
+  // -- TESTING CODE --
+  const rawData = await ReadFile.from(ReadFile.Strategy.HTMLInputElement, filePath).getArrayBuffer();
   return await (await XLSX2JSON.from(rawData)).load();
 }
 
 async function getData(fileInput) {
-  // -- TESTING PURPOSE CODE --
+  // -- TESTING CODE --
   // const rawData = await ReadFile.from(ReadFile.Strategy.FilePath, fileInput).getString();
-  // -- TESTING PURPOSE CODE --
-
+  // -- TESTING CODE --
   const rawData = await ReadFile.from(ReadFile.Strategy.HTMLInputElement, fileInput).getString();
   return CSV2JSON.from(rawData).setTextQualifier('"').load().data;
 }
@@ -105,11 +143,5 @@ function update(data, base) {
   const newCols = [...descCols, ...dateCols.sort()];
   const result = joinedBaseData.data;
 
-  const htmlContent = Exporter.toHTML(result, newCols).result;
-  document.body.innerHTML += htmlContent;
-
-  const downloadBtn = document.createElement("button");
-  downloadBtn.textContent = "Download table in XLS format"
-  downloadBtn.addEventListener("click", () => Exporter.toXLS(result, newCols).download("SLAKPI time ends.xls"));
-  document.body.appendChild(downloadBtn);
+  return [result, newCols];
 }
