@@ -4,12 +4,6 @@ import { ReadFile } from "../modules/file-reader/index.js";
 import { CSV2JSON, XLSX2JSON } from "../modules/toJSON-convertor/index.js";
 
 export async function main() {
-  // -- TESTING CODE --
-  // const basePath = "./resources/test data/AnF production recap info.xlsx";
-  // const dailyPath = "./resources/test data/AnF daily status.csv";
-  // getTables(basePath, dailyPath)
-  // -- TESTING CODE --
-
   document.body.innerHTML = `
     <style>
         html, body { height: 100%; margin: 0; }
@@ -33,7 +27,14 @@ export async function main() {
     <div id="dwnld"></div>
     <hr/>
     <div id="optbls"></div>
-    `;
+  `;
+
+  // -- TESTING CODE --
+  // const basePath = "./resources/AnF base table.xlsx";
+  // const dailyPath = "./resources/AnF daily status.csv";
+  // await getTables(basePath, dailyPath)
+  // -- TESTING CODE --
+
   const fi1 = document.getElementById("fi1"), fi2 = document.getElementById("fi2"), processBtn = document.getElementById("processBtn");
   fi1.addEventListener("change", handleChange);
   fi2.addEventListener("change", handleChange);
@@ -57,15 +58,15 @@ async function getTables(baseFile, dailyFile) {
     const jrsres = update(jrs, dailyData);
 
     optbls.innerHTML = `
-        <details>
-            <summary>Show both Tables</summary>
-            <div>
-                <h3>A&F table</h3>
-                ${Exporter.toHTML(anfres).result}
-                <h3>job running status</h3>
-                ${Exporter.toHTML(jrsres).result}
-            </div>
-        </details>`;
+      <details open>
+        <summary>Show both Tables</summary>
+        <div>
+          <h3>A&F table</h3>
+          ${Exporter.toHTML(anfres).result}
+          <h3>job running status</h3>
+          ${Exporter.toHTML(jrsres).result}
+        </div>
+      </details>`;
 
     const downloadBtn = document.createElement("button");
     downloadBtn.textContent = "Download tables in 2 XLS files";
@@ -133,7 +134,7 @@ function restoreExcelTime(date, onlyTime = false) {
  */
 function update(base, daily) {
   let df = daily
-    .filter(item => item.status !== 'Running')
+    .filter(item => !(["Running", "Running/Problems"].includes(item.status)))
     .updateColumn("start time", item => item["start time"] !== "" ? new Date(item["start time"]) : null)
     .deduplicate(DeduplicateGenerator.setDeduplicatingColumns("instance name").max("start time"))
     .updateColumn("start time", item => formatDate(item["start time"]))
