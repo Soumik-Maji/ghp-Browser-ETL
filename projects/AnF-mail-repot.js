@@ -57,23 +57,13 @@ async function getTables(baseFile, dailyFile) {
     const anfres = update(anf, dailyData);
     const jrsres = update(jrs, dailyData);
 
-    optbls.innerHTML = `
-      <details open>
-        <summary>Show both Tables</summary>
-        <div>
-          <h3>A&F table</h3>
-          ${Exporter.toHTML(anfres).result}
-          <h3>job running status</h3>
-          ${Exporter.toHTML(jrsres).result}
-        </div>
-      </details>`;
+    const htmlstr = `<div><h3>A&F table</h3>${Exporter.toHTML(anfres).result}
+    <h3>job running status</h3>${Exporter.toHTML(jrsres).result}</div>`;
+    optbls.innerHTML = `<details open><summary>Show both Tables</summary>${htmlstr}</details>`;
 
     const downloadBtn = document.createElement("button");
     downloadBtn.textContent = "Download tables in 2 XLS files";
-    downloadBtn.addEventListener("click", () => {
-      Exporter.toXLS(anfres).download("AnF.xls");
-      Exporter.toXLS(jrsres).download("job running status.xls");
-    });
+    downloadBtn.addEventListener("click", () => Exporter.toXSLfromHTML(htmlstr).download("production-recap-report.xls"));
     dwnld.replaceChildren(downloadBtn);
   } catch (e) {
     optbls.innerHTML = e.message + "<br>" + e.stack.replace(/\n/g, "<br>");
