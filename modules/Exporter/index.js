@@ -93,17 +93,14 @@ function download(data,fileName,mimeType="text/plain"){if(!data)throw new Error(
      * Exporter.toXLS(data).download("report.xls");
      */static toXLS(jsonData,columns){const obj=Exporter.toHTML(jsonData,columns);return obj.#mimeType="application/vnd.ms-excel",obj}
 /**
-     * Exports data as CSV with proper escaping of special characters.
-     * Handles quotes, commas, and newlines within values.
-     * @param {Object[]} jsonData - Array of plain objects to export
-     * @param {string[]} [columns] - Column names to include (auto-detected from first row if omitted)
-     * @returns {Exporter} Exporter instance with CSV result
-     * @throws {Error} If data is invalid or contains unsupported types
-     *
-     * @example
-     * Exporter.toCSV(data).download("report.csv");
-     * Exporter.toCSV(data, ["id", "name", "email"]).show();
-     */static toCSV(jsonData,columns){const escapeValue=val=>{if(null==val)return'""';const str=String(val);return str.includes('"')||str.includes(",")||str.includes("\n")?`"${str.replace(/"/g,'""')}"`:`"${str}"`},obj=Exporter.#validateAndSetInput(jsonData,columns),colLen=obj.#columns.length,csvArr=[];let rowArr=[];for(let i=0;i<colLen;i++)rowArr.push(escapeValue(obj.#columns[i]));csvArr.push(rowArr.join(","));for(let i=0;i<obj.#data.length;i++){rowArr=[];for(let j=0;j<colLen;j++)rowArr.push(escapeValue(obj.#data[i][obj.#columns[j]]));csvArr.push(rowArr.join(","))}return obj.#result=csvArr.join("\n"),obj.#mimeType="text/csv",obj}
+     * This is a special case XLS function to convert single HTML string to XLS.
+     * Use the toHTML() to create the actual table,
+     * add anything required like headers to the html output in YOU MAIN CODE
+     * then pass a single hmtl string to this function to create a consolidated XLS.
+     * Chain with download(), show() or result to get required result
+     * for consolidated HTML instead of just for 1 table which toXLS() gives
+     * @param {String} htmlStr
+     */static toXSLfromHTML(htmlStr){const obj=new Exporter(constructorKey);return obj.#result=htmlStr,obj.#mimeType="application/vnd.ms-excel",obj}
 /**
      * Exports data as an HTML table with optional HTML escaping.
      * @param {Object[]} jsonData - Array of plain objects to export
@@ -116,6 +113,18 @@ function download(data,fileName,mimeType="text/plain"){if(!data)throw new Error(
      * Exporter.toHTML(data).download("table.html");
      * Exporter.toHTML(data, null, false).show(); // No HTML escaping
      */static toHTML(jsonData,columns,doEscapeHTML=!0){const escapeHTML=val=>null==val?"":doEscapeHTML?String(val).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"):val,obj=Exporter.#validateAndSetInput(jsonData,columns),colLen=obj.#columns.length,htmlArr=["<table border='1'>"];let rowArr=[];for(let i=0;i<colLen;i++)rowArr.push(`<th>${escapeHTML(obj.#columns[i])}</th>`);htmlArr.push(`<tr>${rowArr.join("")}</tr>`);for(let i=0;i<obj.#data.length;i++){rowArr=[];for(let j=0;j<colLen;j++)rowArr.push(`<td>${escapeHTML(obj.#data[i][obj.#columns[j]])}</td>`);htmlArr.push(`<tr>${rowArr.join("")}</tr>`)}return htmlArr.push("</table>"),obj.#result=htmlArr.join(""),obj.#mimeType="text/html",obj}
+/**
+     * Exports data as CSV with proper escaping of special characters.
+     * Handles quotes, commas, and newlines within values.
+     * @param {Object[]} jsonData - Array of plain objects to export
+     * @param {string[]} [columns] - Column names to include (auto-detected from first row if omitted)
+     * @returns {Exporter} Exporter instance with CSV result
+     * @throws {Error} If data is invalid or contains unsupported types
+     *
+     * @example
+     * Exporter.toCSV(data).download("report.csv");
+     * Exporter.toCSV(data, ["id", "name", "email"]).show();
+     */static toCSV(jsonData,columns){const escapeValue=val=>{if(null==val)return'""';const str=String(val);return str.includes('"')||str.includes(",")||str.includes("\n")?`"${str.replace(/"/g,'""')}"`:`"${str}"`},obj=Exporter.#validateAndSetInput(jsonData,columns),colLen=obj.#columns.length,csvArr=[];let rowArr=[];for(let i=0;i<colLen;i++)rowArr.push(escapeValue(obj.#columns[i]));csvArr.push(rowArr.join(","));for(let i=0;i<obj.#data.length;i++){rowArr=[];for(let j=0;j<colLen;j++)rowArr.push(escapeValue(obj.#data[i][obj.#columns[j]]));csvArr.push(rowArr.join(","))}return obj.#result=csvArr.join("\n"),obj.#mimeType="text/csv",obj}
 /**
      * Exports data as XML with sanitized tag names.
      * Column names are converted to valid XML tags (spaces to underscores, invalid chars removed).
